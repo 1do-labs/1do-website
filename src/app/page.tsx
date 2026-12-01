@@ -72,24 +72,6 @@ const BEGINNER_STEPS = [
   },
 ] as const;
 
-const PROTOCOL_UPDATES = [
-  {
-    icon: "deployed_code",
-    title: "ERC-8280 Runtime Apps",
-    desc: "Apps execute through the wallet runtime with local enablement and global registry checks kept separate.",
-  },
-  {
-    icon: "key",
-    title: "Wallet-Native Authorization",
-    desc: "ERC-8284, ERC-8285, ERC-8112, and ERC-8114 move token and NFT permissions back to the wallet boundary.",
-  },
-  {
-    icon: "account_tree",
-    title: "Deterministic Deployments",
-    desc: "Core reads deployment metadata by chain key without falling back to legacy Sepolia contract maps.",
-  },
-] as const;
-
 const STEP_ACCENTS = [
   "from-pink-100 to-rose-100",
   "from-amber-100 to-orange-100",
@@ -188,13 +170,6 @@ export default function Home() {
                 <span className="material-symbols-outlined !text-base">article</span>
                 Read Whitepaper
               </a>
-              <a
-                href={LINKS.agentMcp}
-                className="inline-flex items-center gap-2 rounded-full bg-[#1B0D15] px-4 py-2 type-caption font-medium text-white hover:opacity-90 transition-opacity"
-              >
-                <span className="material-symbols-outlined !text-base">smart_toy</span>
-                Agent MCP
-              </a>
             </div>
           </div>
         </section>
@@ -241,7 +216,7 @@ export default function Home() {
                </div>
             </div>
 
-            {/* 2. WALLET DOWNLOAD (5列) */}
+            {/* 2. WALLET DOWNLOAD */}
             <div id="core" className="md:col-span-5 frosted-glass rounded-[3rem] p-8 sm:p-12 min-h-[420px] flex flex-col group relative overflow-hidden card-hover-effect">
                <div className="relative z-10 flex-1 flex flex-col">
                  <div className="flex items-center gap-4 mb-8">
@@ -271,6 +246,25 @@ export default function Home() {
                </a>
             </div>
 
+            {/* 3. AGENT MCP */}
+            <a href={LINKS.agentMcp} id="agent-mcp" className="md:col-span-5 frosted-glass rounded-[3rem] p-8 sm:p-12 min-h-[420px] flex flex-col group relative overflow-hidden card-hover-effect">
+              <div className="absolute -top-16 -right-12 h-44 w-44 rounded-full bg-cyan-100/60 blur-3xl transition-opacity group-hover:opacity-90" />
+              <div className="relative z-10 flex flex-1 flex-col">
+                <div className="flex items-center gap-4 mb-8">
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-50 to-sky-50 border border-cyan-100/70 flex items-center justify-center shadow-sm">
+                    <span className="material-symbols-outlined text-2xl text-cyan-900/70">smart_toy</span>
+                  </div>
+                  <div>
+                    <span className="block type-kicker text-[#1B0D15]/42">Agent</span>
+                    <span className="type-caption font-medium text-[#1B0D15]/70">Runtime MCP</span>
+                  </div>
+                </div>
+                <p className="type-card-title text-[#1B0D15]/88">Let agents prepare. Let wallets approve.</p>
+                <p className="mt-4 type-body text-[#1B0D15]/62">Read state, prepare actions, and keep signing with the wallet.</p>
+              </div>
+              <span className="relative z-10 mt-auto inline-flex items-center gap-2 type-caption font-medium text-[#1B0D15]">Open Agent MCP <span className="material-symbols-outlined !text-base">arrow_forward</span></span>
+            </a>
+
             {/* 3. LABS */}
             <a href={LINKS.labs} target="_blank" rel="noreferrer" id="labs" className="md:col-span-12 frosted-glass rounded-[3rem] p-8 sm:p-10 flex flex-col justify-between card-hover-effect group md:h-[240px] relative overflow-hidden">
                <div className="absolute top-0 right-0 w-32 h-32 bg-purple-100/50 rounded-full blur-3xl -mr-10 -mt-10 transition-opacity opacity-50 group-hover:opacity-80"></div>
@@ -290,84 +284,6 @@ export default function Home() {
                </div>
             </a>
 
-          </div>
-        </section>
-
-        {/* PROTOCOL UPDATE */}
-        <section className="px-4 sm:px-10 mt-8">
-          <div className="frosted-glass rounded-[3rem] p-6 sm:p-9 relative overflow-hidden">
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-7 lg:items-start">
-              <div>
-              <span className="inline-flex items-center px-3 py-1 rounded-full type-kicker bg-white/60 border border-white/60 text-[#1B0D15]/68">
-                Core Update
-              </span>
-              <h2 className="mt-4 type-section-title text-[#1B0D15]">
-                Wallet Runtime Is the Boundary
-              </h2>
-              <p className="mt-4 type-body text-[#1B0D15]/68">
-                The latest core direction uses an ERC-7702-first runtime model and also supports compatible smart contract accounts: the connected address is the working wallet address, apps run through executeRuntimeApp, and asset authorization stays wallet-native instead of living in long-lived app approvals.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                <a
-                  href={LINKS.whitepaper}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#1B0D15] px-4 py-2 type-caption font-medium text-white hover:opacity-90 transition-opacity"
-                >
-                  <span className="material-symbols-outlined !text-base">article</span>
-                  中文白皮书
-                </a>
-                <a
-                  href={LINKS.whitepaperEn}
-                  className="inline-flex items-center gap-2 rounded-full bg-white/70 border border-white/70 px-4 py-2 type-caption font-medium text-[#1B0D15] hover:bg-white transition-colors"
-                >
-                  <span className="material-symbols-outlined !text-base">translate</span>
-                  English
-                </a>
-              </div>
-              </div>
-              <div className="mt-7 space-y-3">
-                {PROTOCOL_UPDATES.map((item) => (
-                  <div key={item.title} className="flex gap-3 rounded-2xl bg-white/55 border border-white/70 p-4">
-                    <span className="material-symbols-outlined !text-[20px] text-[#1B0D15]/58 mt-0.5">{item.icon}</span>
-                    <div>
-                      <h3 className="type-caption font-semibold text-[#1B0D15]">{item.title}</h3>
-                      <p className="mt-1 type-caption text-[#1B0D15]/64">{item.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* AGENT MCP */}
-        <section className="px-4 sm:px-10 mt-8">
-          <div className="frosted-glass rounded-[3rem] p-6 sm:p-10 relative overflow-hidden">
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
-              <div>
-                <span className="inline-flex items-center px-3 py-1 rounded-full type-kicker bg-white/60 border border-white/60 text-[#1B0D15]/68">
-                  Agent MCP
-                </span>
-                <h2 className="mt-4 type-section-title text-[#1B0D15]">Let agents prepare. Let wallets approve.</h2>
-                <p className="mt-4 type-body text-[#1B0D15]/68">
-                  Runtime MCP connects an upper-level Agent to 1Do Core without handing over private keys. It reads state, prepares typed requests, simulates, verifies, and relays signed envelopes while a wallet MCP keeps confirmation and broadcast at the user address.
-                </p>
-                <a href={LINKS.agentMcp} className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#1B0D15] px-4 py-2 type-caption font-medium text-white hover:opacity-90 transition-opacity">
-                  Explore Agent MCP <span className="material-symbols-outlined !text-base">arrow_forward</span>
-                </a>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-3">
-                {[
-                  ["Read", "wallet, chain, Runtime and Registry state"],
-                  ["Prepare", "typed data, calldata, simulation and limits"],
-                  ["Approve", "external wallet signing, verification and relay"],
-                ].map(([title, body]) => (
-                  <div key={title} className="rounded-2xl bg-white/60 border border-white/70 p-4">
-                    <p className="type-kicker text-[#1B0D15]/48">{title}</p>
-                    <p className="mt-2 type-caption font-medium text-[#1B0D15]/75">{body}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         </section>
 

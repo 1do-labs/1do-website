@@ -174,36 +174,6 @@ const paymentGasData = {
 
 const zhSections: WhitepaperSection[] = [
   {
-    id: "protocol-status",
-    title: "协议状态与实现边界",
-    blocks: [
-      { type: "paragraph", text: "本文把依赖的 Ethereum 标准、1Do 草案和方向性设计分开描述。EIP-712、ERC-1271、ERC-165、EIP-7702、ERC-20、ERC-721、ERC-3156 和 ERC-7201 是 1Do 当前直接采用的基础标准；ERC-8112、ERC-8114、ERC-8280、ERC-8284 和 ERC-8285 是 1Do 提出的协议草案；ERC-7196、ERC-7561、ERC-7204、ERC-7564、ERC-8064 和 ERC-8067 属于持续演进的方向性设计。" },
-      { type: "list", items: ["EIP-7702：让 EOA 地址获得 Runtime 执行能力；兼容的智能合约账户也可以承载同一 Runtime 边界。", "ERC-8280：定义 Runtime App 宿主和 executeRuntimeApp 执行入口。", "ERC-8284 / ERC-8285：定义当前执行窗口内、目标和资产绑定的 Token / NFT Pull。", "ERC-8112 / ERC-8114：定义钱包级 typed-data 签名转账；1Do 的 ERC-8112 实现额外支持 asset == address(0) 的原生资产路径。", "ERC-7201：提供命名空间存储布局，隔离账户、Runtime 模块和 App 的持久状态。"] },
-      { type: "paragraph", text: "1Do 的主线不是要求每个用户迁移到第二个智能钱包地址，而是让当前连接地址成为实际工作的 wallet/runtime 地址。EIP-7702 是 EOA 接入 Runtime 的优先路径，但产品模型同时保留对兼容智能合约账户的支持。" },
-    ],
-  },
-  {
-    id: "state-transition",
-    title: "从用户意图到状态转换",
-    blocks: [
-      { type: "diagram", variant: "onedo", language: "zh" },
-      { type: "ordered", items: ["用户或 Agent 表达结构化意图，包含 target、asset、amount、deadline、nonce 和 chain ID。", "钱包通过 EIP-712、ERC-1271 或 ERC-7702 authorization 进行确认和签名；MCP 不代替钱包生成用户签名。", "Runtime MCP 或 Relayer 校验当前钱包会话、签名、nonce、payload hash、Registry 状态和应用启用状态。", "账户通过 executeRuntimeApp、executeWithTokenPull、executeWithNftPull 或 wallet-native transfer 完成状态转换。", "成功时写入 App 的持久状态并产生事件；Token / NFT Pull 的临时上下文在当前执行结束后失效，失败则整笔调用回滚。"] },
-      { type: "paragraph", text: "触发权限和所有者权限是两个不同概念。外部调用者可以触发已经本地启用且被 Registry 放行的 Runtime App，但不能因此获得钱包所有者权限；enableApp、disableApp、executeWithTokenPull 和 executeWithNftPull 仍由账户自调用授权路径保护。" },
-    ],
-  },  {
-    id: "agent-mcp",
-    title: "Agent MCP 与可验证执行",
-    blocks: [
-      { type: "paragraph", text: "1Do Runtime MCP 是协议适配层，不是托管钱包。它使用链 RPC 读取状态、准备 typed data、模拟交易并校验签名请求；外部钱包 MCP 负责当前地址、EIP-712 / ERC-7702 签名、确认和广播。MCP 不接收私钥，也不替钱包生成用户签名。" },
-      { type: "paragraph", text: "生产 HTTP 服务部署在 https://mcp.1do.io/，使用 Streamable HTTP；本地开发可以运行 npm run mcp:stdio -w @1doapp/runtime-mcp。云端会话通过已认证的钱包适配器绑定地址和 chain，不能只信任 Agent 请求中的地址或网络参数。" },
-      { type: "code", text: "{\\n  \\\"name\\\": \\\"1do-runtime\\\",\\n  \\\"url\\\": \\\"https://mcp.1do.io/\\\",\\n  \\\"headers\\\": {\\n    \\\"Authorization\\\": \\\"Bearer ${MCP_API_KEY}\\\",\\n    \\\"x-wallet-address\\\": \\\"${WALLET_ADDRESS}\\\",\\n    \\\"x-chain-id\\\": \\\"11155111\\\"\\n  }\\n}" },
-      { type: "subheading", text: "工具分组" },
-      { type: "list", items: ["钱包适配：wallet.get_account、wallet.get_mode、wallet.list_chains、wallet.switch_chain、wallet.get_balance、wallet.get_code、wallet.get_nonce。", "激活与权限：activation.get_status / prepare / request / verify，runtime_app.list，runtime_app.get_access，以及 runtime_app.enable / disable。", "Runtime Apps：runtime_app.dex、nftmarket、sessionpay、will、flashloan 和 runtime_app.simulate_transaction；写操作通过结构化 prepare、verify、submit 进入 executeRuntimeApp。", "Wallet-native：wallet_native.erc8112、erc8114、pay、redpacket、gift；这些流程使用 typed data、ERC-1271 和受限的资产转移，而不是长期 allowance。", "Relayer 与测试网：relayer.submit / get_status，及只允许固定部署、固定额度和当前钱包地址的 testnet.faucet.*。"] },
-      { type: "subheading", text: "Agent 的最小执行循环" },
-      { type: "ordered", items: ["读取钱包地址、chain、余额、ERC-7702 delegation 和 Runtime App access。", "对目标应用调用 prepare，检查目标、资产、金额、nonce、deadline、chain ID 和人类可读摘要。", "将 typed data、authorization 或交易交给钱包 MCP 确认和签名；云端 MCP 返回 approval_required，不会静默签名。", "调用 verify，再直接提交或调用 relayer.submit；Relayer 只接受已签名、结构化、nonce 和 replay 检查通过的 envelope。", "用 receipt 和 relayer.get_status 验证结果后再向用户报告成功。"] },
-      { type: "paragraph", text: "Runtime App 写入必须同时满足 wallet.isAppEnabled(app) && registry.isAppAllowed(app)。MCP 的业务工具不以 executeRuntimeApp(app, arbitrary calldata) 作为最终接口，而是把 Dex、NFT Market、Session Pay、Will 和 Flash Loan 的参数约束在各自的结构化操作中。这样 Agent 可以编排动作，但不能绕过钱包确认、应用启用状态、全局注册表或签名校验。" },
-    ],
-  },  {
     id: "abstract",
     title: "摘要",
     blocks: [
@@ -256,7 +226,7 @@ const zhSections: WhitepaperSection[] = [
       { type: "paragraph", text: "这不是在 approve 之上增加一层签名或复用授权，而是把资产授权从资产合约的持久状态整体上移到用户账户运行时。应用只获得当前目标、当前资产和当前额度或 tokenId 的执行权，不能把本次权限留到下一笔交易。" },
       { type: "code", text: tokenPullInterface },
       { type: "code", text: nftPullInterface },
-      { type: "list", items: ["在兼容的 Token Pull 路径中，不需要预先为该调用写入 ERC-20 approve / allowance，也不需要为该 NFT Pull 路径写入 approve / setApprovalForAll / operator 授权。", "授权与业务执行合并为一笔交易，不再采用 approve + execute 两笔交易路径。", "代币拉取绑定目标合约、资产和剩余额度，累计不能超过上限。", "NFT 拉取绑定目标合约、资产和 tokenId，只允许一个目标合约在一次执行中拉取一个具体 NFT。", "执行结束后 transient pull 上下文失效；这不禁止用户主动通过其他调用使用普通 ERC-20 approve。"] },
+      { type: "list", items: ["在兼容路径中替代独立 approve 交易：ERC-20 不再需要 approve / allowance，NFT 不再需要 approve / setApprovalForAll / operator 授权。", "授权与业务执行合并为一笔交易，不再采用 approve + execute 两笔交易路径。", "代币拉取绑定目标合约、资产和剩余额度，累计不能超过上限。", "NFT 拉取绑定目标合约、资产和 tokenId，只允许一个目标合约在一次执行中拉取一个具体 NFT。", "执行成功或回滚前清除上下文；执行窗口结束后不留下任何可复用资产授权。"] },
       { type: "subheading", text: "执行流程" },
       { type: "ordered", items: ["用户用当前地址连接钱包运行时；该地址可以是支持 ERC-7702 的 EOA，也可以是智能合约账户。", "EOA 完成一次 ERC-7702 运行时激活后即可持续使用，直至用户主动撤销或更换运行时；智能合约账户则直接使用自身运行时能力。", "用户选择 DEX、NFT Market、Flash Loan、Will 等运行时应用。", "用户对某个应用执行本地 enableApp；平台注册表仍独立控制全局可执行性。", "用户进入应用，签署 EIP-712 意图、订单、遗产计划或转移授权。", "普通运行时操作通过 executeRuntimeApp(app, data) 进入；需要代币拉取时，付款账户调用 executeWithTokenPull(target, data, asset, maxAmount)。target 可以是运行时应用，也可以是兼容 tokenPullToCaller 的传统 DeFi 合约；目标合约在该调用中按需调用 tokenPullToCaller(asset, amount)。", "执行结束后，临时拉取上下文被清除，资产合约中不留下 allowance、operator 或其他可复用授权；钱包运行时只保留用户自行管理的应用启用状态。"] },
     ],
@@ -344,7 +314,7 @@ const zhSections: WhitepaperSection[] = [
     blocks: [
       { type: "paragraph", text: "1Do 不是要把钱包做成一个庞大的中心化应用框架，而是要把账户能力稳定地收敛到用户地址本身。" },
       { type: "paragraph", text: "宏观上，1Do 希望用户激活一次账户运行时，就能持续扩展 DeFi、支付、NFT、遗产与未来应用。" },
-      { type: "paragraph", text: "工程基础采用既有标准：ERC-7702 提供 EOA 账户运行时能力，ERC-1271 与 EIP-712 用于合约账户签名和结构化意图，x402 作为 HTTP 支付接入方式，ERC-7201 命名空间存储隔离账户与应用的持久状态。" },
+      { type: "paragraph", text: "工程基础采用既有标准：ERC-7702 提供 EOA 账户运行时能力，ERC-1271 与 EIP-712 用于合约账户签名和结构化意图，x402 作为 HTTP 支付接入方式，ERC-7201（钻石/命名空间存储）隔离账户与应用的持久状态。" },
       { type: "paragraph", text: "在应用层，ERC-8112 处理一次性签名支付，Session Pay 则展示同一运行时如何承载有收款方、有资产、有累计上限、有期限且可撤销的持续支付会话，为 Agent、API 与订阅提供无需逐笔唤起钱包的结算方式。" },
       { type: "paragraph", text: "1Do 发起的 ERC 草案按四层形成完整体系：" },
       { type: "list", items: ["资产层：ERC-7196 / ERC-7561 定义面向合约钱包的简化代币与 NFT。", "钱包资产管理层：ERC-7204 / ERC-7564 定义钱包级代币与 NFT 管理；ERC-8064 / ERC-8067 增加链下签名 Permit。", "签名转移层：ERC-8112 / ERC-8114 定义钱包级 ERC-20 代币与 NFT 签名转移；1Do 在 ERC-8112 标准能力上扩展原生资产转移。", "运行时执行层：ERC-8280 定义应用宿主与本地启用接口；ERC-8284 / ERC-8285 定义单次执行窗口内、目标绑定的代币与 NFT 拉取。"] },
@@ -364,34 +334,6 @@ const zhSections: WhitepaperSection[] = [
 
 const enSections: WhitepaperSection[] = [
   {
-    id: "protocol-status",
-    title: "Protocol Status and Implementation Boundary",
-    blocks: [
-      { type: "paragraph", text: "This paper separates adopted Ethereum standards, 1Do protocol drafts, and directional designs. EIP-712, ERC-1271, ERC-165, EIP-7702, ERC-20, ERC-721, ERC-3156, and ERC-7201 are the base standards directly used by 1Do. ERC-8112, ERC-8114, ERC-8280, ERC-8284, and ERC-8285 are 1Do protocol drafts. ERC-7196, ERC-7561, ERC-7204, ERC-7564, ERC-8064, and ERC-8067 remain evolving directional designs." },
-      { type: "list", items: ["EIP-7702 gives an EOA Runtime execution capability; compatible smart contract accounts can host the same Runtime boundary.", "ERC-8280 defines the Runtime App host and executeRuntimeApp entry point.", "ERC-8284 / ERC-8285 define target- and asset-bound Token / NFT Pull within the current execution window.", "ERC-8112 / ERC-8114 define wallet-level typed-data signed transfers; 1Do's ERC-8112 implementation additionally supports asset == address(0) for native assets.", "ERC-7201 provides namespaced storage layouts that isolate persistent account, Runtime, and App state."] },
-      { type: "paragraph", text: "The mainline model does not require users to migrate to a second smart-wallet address. The connected address is the working wallet/runtime address. EIP-7702 is the preferred EOA path into Runtime, while compatible smart contract accounts remain supported." },
-    ],
-  },
-  {
-    id: "state-transition",
-    title: "From User Intent to State Transition",
-    blocks: [
-      { type: "diagram", variant: "onedo", language: "en" },
-      { type: "ordered", items: ["The user or Agent expresses a structured intent containing target, asset, amount, deadline, nonce, and chain ID.", "The wallet confirms and signs with EIP-712, ERC-1271, or ERC-7702 authorization; MCP does not generate the user signature.", "Runtime MCP or the Relayer validates the wallet session, signature, nonce, payload hash, Registry status, and app enablement.", "The account performs the state transition through executeRuntimeApp, executeWithTokenPull, executeWithNftPull, or a wallet-native transfer.", "Successful calls write persistent App state and emit events; transient Token / NFT Pull context becomes invalid after the current execution, while failures revert the whole call."] },
-      { type: "paragraph", text: "Trigger authority and wallet-owner authority are separate. An external caller can trigger a Runtime App that is locally enabled and Registry-allowed, but does not gain wallet-owner authority; enableApp, disableApp, executeWithTokenPull, and executeWithNftPull remain protected by account self-authorization." },
-    ],
-  },  {
-    id: "agent-mcp",
-    title: "Agent MCP and Verifiable Execution",
-    blocks: [
-      { type: "paragraph", text: "1Do Runtime MCP is a protocol adapter, not a custodial wallet. It reads chain state, prepares typed data, simulates transactions, and validates signed requests. An external wallet MCP supplies the current address, EIP-712 / ERC-7702 signing, confirmation, and broadcast. The MCP never receives a private key and never signs for the user." },
-      { type: "paragraph", text: "The production HTTP service is deployed at https://mcp.1do.io/ using Streamable HTTP; local development can run npm run mcp:stdio -w @1doapp/runtime-mcp. A cloud session is bound to an authenticated wallet adapter, address, and chain." },
-      { type: "subheading", text: "Tool groups and write loop" },
-      { type: "list", items: ["Wallet adapter: wallet.get_account, wallet.get_mode, wallet.list_chains, wallet.switch_chain, wallet.get_balance, wallet.get_code, and wallet.get_nonce.", "Activation and access: activation.get_status / prepare / request / verify, runtime_app.list, runtime_app.get_access, and runtime_app.enable / disable.", "Runtime Apps: runtime_app.dex, nftmarket, sessionpay, will, flashloan, and runtime_app.simulate_transaction. Writes use structured prepare, verify, and submit operations that enter through executeRuntimeApp.", "Wallet-native: wallet_native.erc8112, erc8114, pay, redpacket, and gift. These use typed data, ERC-1271, and bounded asset transfers instead of long-lived allowances.", "Relayer and testnet onboarding: relayer.submit / get_status and constrained testnet.faucet.* tools with fixed deployments, amounts, and the connected wallet address."] },
-      { type: "ordered", items: ["Read wallet, chain, balance, ERC-7702 delegation, and Runtime App access.", "Prepare a structured operation and inspect target, asset, amount, nonce, deadline, chain ID, and summary.", "Pass typed data or a transaction to the wallet MCP for confirmation and signing; cloud MCP returns approval_required and does not silently sign.", "Call verify, then submit directly or through relayer.submit. The Relayer accepts only signed envelopes that pass nonce and replay checks.", "Verify the receipt and relayer.get_status before reporting success."] },
-      { type: "paragraph", text: "A Runtime App write requires wallet.isAppEnabled(app) && registry.isAppAllowed(app). The MCP business API does not treat executeRuntimeApp(app, arbitrary calldata) as completion; it constrains app parameters in structured operations. The Agent can orchestrate actions without bypassing wallet confirmation, app enablement, Registry gating, or signature validation." },
-    ],
-  },  {
     id: "abstract",
     title: "Abstract",
     blocks: [
@@ -487,7 +429,7 @@ const enSections: WhitepaperSection[] = [
       { type: "paragraph", text: "Runtime apps execute with delegatecall in the user's account context, so they must isolate storage, restrict nested execution, and pass code review and registry gating. An app keeps its own business state machine and settlement rules, but cannot bypass wallet-core authority or turn a one-time asset pull into reusable permission. Detailed engineering rules appear in “Technical Appendix: Runtime App Constraints.”" },
       { type: "subheading", text: "DEX" },
       { type: "paragraph", text: "DEX is an order-book exchange built around offchain signed orders and wallet settlement. A maker signs price, amount, expiry, nonce, and other order terms offchain instead of maintaining a maker order onchain; once conditions are met, a taker can submit a fill transaction. The current baseline focuses on full fills, keeping order state and settlement outcomes direct." },
-      { type: "list", items: ["Compared with an AMM: price and amount are explicit in the order, and execution does not depend on a liquidity-pool pricing curve; this suits assets exchanged on agreed terms.", "Compared with a traditional onchain order book: signed orders can be shared or cancelled offchain, while only a fill or cancellation needs an onchain state change.", "Compared with a common first ERC-20 flow in Uniswap: the taker can set the amount pullable for this transaction and settle in one runtime transaction, without requiring a pre-existing long-lived router allowance for that pull path.", "Compared with custodial exchanges: assets do not become platform balances; any address that satisfies the order conditions can submit settlement, and assets move only on a fill."] },
+      { type: "list", items: ["Compared with an AMM: price and amount are explicit in the order, and execution does not depend on a liquidity-pool pricing curve; this suits assets exchanged on agreed terms.", "Compared with a traditional onchain order book: signed orders can be shared or cancelled offchain, while only a fill or cancellation needs an onchain state change.", "Compared with a common first ERC-20 flow in Uniswap: the taker can set the amount pullable for this transaction and settle in one runtime transaction, without leaving a router with long-lived allowance first.", "Compared with custodial exchanges: assets do not become platform balances; any address that satisfies the order conditions can submit settlement, and assets move only on a fill."] },
       { type: "subheading", text: "NFT Market" },
       { type: "paragraph", text: "NFT Market is an offchain signed order book for NFT trading, supporting NFT-to-NFT and NFT-to-token matching. An order expresses the assets, quantities, expiry, and other terms offchain; when matched, both wallets settle in one transaction. NFTs and payment assets remain in their respective accounts before fulfillment." },
       { type: "list", items: ["Compared with common first-authorization flows in traditional NFT marketplaces: settlement can be scoped to the concrete NFT and payment asset in an order, without first granting setApprovalForAll over an entire collection.", "Compared with long-lived operator approval: NFT pull binds the target contract, NFT contract, and tokenId, so the market does not receive reusable authority to move an entire collection.", "Compared with NFT-to-token marketplaces: the same order book can express a direct NFT-to-NFT exchange, without first selling an NFT for tokens and then making a separate purchase.", "Compared with custodial marketplaces: the market app handles orders, matching, and fill state, while neither side needs to pre-deposit assets into a platform."] },
@@ -535,7 +477,7 @@ const enSections: WhitepaperSection[] = [
     blocks: [
       { type: "paragraph", text: "1Do is not trying to turn wallets into a giant centralized app framework. It is trying to converge account capability onto the user's own address." },
       { type: "paragraph", text: "At the macro level, 1Do wants users to activate one account runtime and keep extending DeFi, payments, NFTs, wills, and future apps." },
-      { type: "paragraph", text: "The engineering foundation uses existing standards: ERC-7702 provides EOA runtime capability; ERC-1271 and EIP-712 support contract-account signatures and typed intent; x402 is an HTTP payment entry point; and ERC-7201 namespaced storage isolates persistent account and app state." },
+      { type: "paragraph", text: "The engineering foundation uses existing standards: ERC-7702 provides EOA runtime capability; ERC-1271 and EIP-712 support contract-account signatures and typed intent; x402 is an HTTP payment entry point; and ERC-7201 (diamond / namespaced storage) isolates persistent account and app state." },
       { type: "paragraph", text: "At the application layer, ERC-8112 handles one-off signed payments, while Session Pay shows how the same runtime can support recurring sessions bounded by payee, asset, cumulative limit, expiry, and user revocation, giving agents, APIs, and subscriptions a settlement path without reopening the wallet for every charge." },
       { type: "paragraph", text: "The ERC drafts initiated by 1Do form four layers:" },
       { type: "list", items: ["Asset layer: ERC-7196 / ERC-7561 define simplified tokens and NFTs for contract wallets.", "Wallet asset-management layer: ERC-7204 / ERC-7564 define wallet-level token and NFT management; ERC-8064 / ERC-8067 add offchain-signature Permit flows.", "Signed-transfer layer: ERC-8112 / ERC-8114 define wallet-level signed transfers for ERC-20 tokens and NFTs; 1Do extends ERC-8112 with native-asset transfer.", "Runtime execution layer: ERC-8280 defines the app host and local-enablement interface; ERC-8284 / ERC-8285 define target-bound token and NFT pulls within one execution window."] },
