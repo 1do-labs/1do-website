@@ -305,7 +305,7 @@ export default function Home() {
                 Wallet Runtime Is the Boundary
               </h2>
               <p className="mt-4 type-body text-[#1B0D15]/68">
-                The latest core direction keeps 1Do pure ERC-7702: the connected address is the working wallet address, apps run through executeRuntimeApp, and asset authorization stays wallet-native instead of living in long-lived app approvals.
+                The latest core direction uses an ERC-7702-first runtime model and also supports compatible smart contract accounts: the connected address is the working wallet address, apps run through executeRuntimeApp, and asset authorization stays wallet-native instead of living in long-lived app approvals.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 <a
