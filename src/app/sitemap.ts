@@ -12,6 +12,7 @@ const routes = [
   "/guide/zh",
   "/agent",
   "/whitepaper-draft",
+  "/whitepaper-review",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
