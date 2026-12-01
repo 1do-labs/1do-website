@@ -1,98 +1,34 @@
 import Link from "next/link";
 
-export const metadata = {
-  title: "1Do Whitepaper Draft | 1Do",
-  description: "A simplified bilingual draft of the 1Do protocol whitepaper.",
-};
+export const metadata = { title: "1Do Whitepaper Draft | 1Do", description: "A clear bilingual draft of the 1Do protocol whitepaper." };
 
-const sections = [
-  {
-    number: "01",
-    zhTitle: "问题：今天的钱包为什么难用",
-    enTitle: "The problem: wallets are hard to use",
-    zh: "很多链上应用仍然要求用户先 approve，再执行交易；NFT 还可能需要 setApprovalForAll。用户需要理解 spender、额度、路由器和长期授权，钱包弹窗也很难说明这些权限未来能做什么。",
-    en: "Many onchain apps still ask users to approve first and execute later. NFT flows may also require setApprovalForAll. Users must understand spenders, limits, routers, and permissions that can remain active after the transaction.",
-  },
-  {
-    number: "02",
-    zhTitle: "1Do：把执行边界放回钱包地址",
-    enTitle: "1Do: put the execution boundary back in the wallet",
-    zh: "1Do 让连接的钱包地址成为实际工作的 Runtime 地址。用户可以用 ERC-7702 激活 Runtime，也可以使用兼容的智能合约账户。同一个地址可以继续使用交易、支付、NFT、遗产和 Agent 应用，不需要迁移资产到第二个钱包。",
-    en: "1Do makes the connected wallet address the working Runtime address. A user can activate Runtime through ERC-7702 or use a compatible smart contract account. The same address can keep using trading, payments, NFTs, wills, and Agent apps without moving assets to a second wallet.",
-  },
-  {
-    number: "03",
-    zhTitle: "一次操作如何完成",
-    enTitle: "How one action works",
-    zh: "用户表达意图，钱包展示并确认，钱包完成签名，Runtime 校验应用权限和签名，Runtime App 执行业务，最后返回交易回执。Token / NFT Pull 只在当前执行窗口内有效，不为这条路径留下长期授权。",
-    en: "The user expresses an intent. The wallet shows and confirms it. The wallet signs. Runtime checks the app, signature, nonce, and chain. The Runtime App executes the business logic and returns a receipt. Token and NFT Pull authority exists only for the current execution window.",
-  },
-  {
-    number: "04",
-    zhTitle: "Agent MCP：Agent 准备，钱包批准",
-    enTitle: "Agent MCP: agents prepare, wallets approve",
-    zh: "Agent 可以读取账户和应用状态，准备 typed data 或交易，模拟执行并检查结果。MCP 不持有私钥，也不代替钱包签名。钱包 MCP 负责展示确认、签名和广播；Relayer 只提交已经验证的请求。",
-    en: "An Agent can read account and app state, prepare typed data or a transaction, simulate execution, and inspect the result. MCP does not hold a private key or sign for the user. A wallet MCP handles review, signing, and broadcast. The Relayer submits only validated requests.",
-  },
-  {
-    number: "05",
-    zhTitle: "安全边界",
-    enTitle: "Security boundaries",
-    zh: "Runtime App 必须同时通过钱包本地启用和全局 Registry。外部调用者可以触发已启用的 App，但不会因此获得钱包所有者权限。签名、nonce、有效期、重放保护和执行锁共同限制一次操作能做什么。",
-    en: "A Runtime App must pass both local wallet enablement and the global Registry. An external caller may trigger an enabled app, but does not gain wallet-owner authority. Signatures, nonces, deadlines, replay protection, and execution locks constrain each action.",
-  },
+const principles = [
+  ["One address", "Your connected address remains the wallet, runtime, and settlement boundary."],
+  ["One approval", "Apps can be enabled locally once; each action still has its own checks."],
+  ["One clear path", "Intent, wallet review, signature, execution, and receipt are visible as one flow."],
 ] as const;
 
+const sections = [
+  { number: "01", zhTitle: "为什么需要新的账户模型", enTitle: "Why a new account model is needed", zh: ["今天的 EOA 主要负责签名，但没有代码、状态或执行策略。于是应用只能把权限放到外部合约里。", "最常见的路径是：用户先对 Token 调用 approve，再调用 DEX、支付或市场合约。NFT 则可能需要 setApprovalForAll。交易完成后，这些权限仍可能保留。", "这套模式让早期 DeFi 变得可组合，但用户需要理解 spender、额度、路由器和长期授权。对于普通用户和 Agent 来说，真正要完成的事情被底层授权细节遮住了。"], en: ["An EOA mainly signs today. It has no code, local state, or execution policy, so apps place permission logic in external contracts.", "The common path is: approve a Token first, then call a DEX, payment, or marketplace contract. NFTs may require setApprovalForAll. The permission can remain after the transaction.", "This model made early DeFi composable, but users must understand spenders, limits, routers, and long-lived approvals. The action they want is hidden behind low-level authorization details."] },
+  { number: "02", zhTitle: "1Do 的核心判断：地址就是边界", enTitle: "1Do's core idea: the address is the boundary", zh: ["1Do 把执行能力放回用户正在使用的钱包地址。这个地址同时是资产持有人、Runtime 宿主和应用结算边界。", "EOA 可以通过 ERC-7702 激活 Runtime；已经具备相同能力的智能合约账户也可以直接使用。用户不需要把资产迁移到第二个智能钱包地址。", "应用拥有自己的业务逻辑和状态，但钱包 Runtime 统一负责 App 启用、签名验证、执行锁和 wallet-native 资产能力。"], en: ["1Do puts execution capability back on the wallet address the user is already using. The same address holds assets, hosts the Runtime, and settles app actions.", "An EOA can activate Runtime through ERC-7702. A compatible smart contract account can use the same boundary directly. Users do not need to migrate assets to a second smart-wallet address.", "Apps keep their own business logic and state. The wallet Runtime owns app enablement, signature validation, execution locks, and wallet-native asset capabilities."] },
+  { number: "03", zhTitle: "一个 DEX 操作的完整例子", enTitle: "A complete DEX example", zh: ["假设用户想用 100 USDC 买入某种 Token。用户看到的是“用最多 100 USDC 完成这笔交易”，而不是一串底层合约调用。", "1. DEX App 生成结构化订单；2. 钱包展示资产、金额、目标和有效期；3. 用户确认并签名；4. Runtime 检查 App 是否启用、Registry 是否放行、签名和 nonce 是否有效；5. Token Pull 在本次执行中按上限结算；6. 返回交易回执。", "如果这条路径使用 executeWithTokenPull，DEX 只能在当前执行中拉取指定 Token，不能把这次权限留到下一笔交易。用户仍然可以主动调用普通 approve，但那是另一条明确的用户操作。"], en: ["Assume the user wants to spend 100 USDC to buy a token. The user sees: “complete this trade with up to 100 USDC,” rather than a list of low-level calls.", "1. The DEX App creates a structured order. 2. The wallet shows asset, amount, target, and expiry. 3. The user confirms and signs. 4. Runtime checks enablement, Registry status, signature, and nonce. 5. Token Pull settles within the current execution. 6. The receipt is returned.", "With executeWithTokenPull, the DEX can pull only the specified Token during this execution. It cannot carry the permission into the next transaction. A user can still deliberately call ordinary approve through a different path."] },
+  { number: "04", zhTitle: "Runtime App 如何工作", enTitle: "How a Runtime App works", zh: ["Runtime App 是运行在钱包执行环境中的业务模块。它可以是 DEX、NFT Market、Session Pay、Will 或 Flash Loan。", "App 通过 executeRuntimeApp(app, data) 进入钱包执行帧。App 使用钱包地址、余额和存储上下文，但不能自行改变钱包核心权限。", "一个 App 能否运行，需要同时满足两个条件：钱包本地启用，以及全局 Logic Registry 放行。平台允许运行，不代表每个钱包都自动授权；用户本地启用，也不能绕过平台全局阻断。"], en: ["A Runtime App is a business module that runs through the wallet execution environment. Examples include DEX, NFT Market, Session Pay, Will, and Flash Loan.", "The app enters through executeRuntimeApp(app, data). It uses the wallet address, balance, and execution context, but cannot redefine wallet-core authority.", "An app needs two independent gates: local wallet enablement and global Logic Registry approval. A platform listing does not automatically authorize every wallet, and local enablement cannot bypass a global block."] },
+  { number: "05", zhTitle: "Agent MCP：把复杂操作拆成可确认步骤", enTitle: "Agent MCP: turn complex actions into reviewable steps", zh: ["Agent 不应该直接拿到私钥。它应该读取状态、选择能力、准备请求、模拟执行、展示摘要，然后把签名交给钱包。", "Runtime MCP 负责 Runtime 状态、应用准备、权限检查、模拟和 Relayer 请求；钱包 MCP 负责当前地址、确认、签名和广播。", "典型流程是：读取账户 → 检查 App → prepare → 钱包确认 → sign → verify → submit → 查询 receipt。Agent 可以编排流程，但不能跳过钱包确认。"], en: ["An Agent should not receive a private key. It should read state, choose a capability, prepare a request, simulate it, show a summary, and ask the wallet to sign.", "Runtime MCP handles Runtime state, app preparation, permission checks, simulation, and Relayer requests. A wallet MCP handles the current address, confirmation, signing, and broadcast.", "The normal flow is: read account → check app → prepare → wallet review → sign → verify → submit → read the receipt. The Agent orchestrates the flow but cannot skip wallet confirmation."] },
+  { number: "06", zhTitle: "安全边界与系统限制", enTitle: "Security boundaries and limits", zh: ["外部调用者可以触发已经启用且被 Registry 放行的 App，但触发权限不等于钱包所有者权限。改变启用状态和核心资产操作仍受账户自调用授权保护。", "EIP-712 和 ERC-1271 让签名表达具体意图；nonce、deadline 和 replay protection 防止旧请求被重复使用；execution lock 防止嵌套 Runtime 执行。", "1Do 不声称消除所有风险。App 代码、Registry 治理、钱包签名展示、Relayer 服务和用户确认仍然需要审计和清晰的运营规则。"], en: ["An external caller may trigger an app that is enabled and Registry-approved, but trigger authority is not wallet-owner authority. App management and core asset operations remain protected by account self-authorization.", "EIP-712 and ERC-1271 make signatures express concrete intent. Nonces, deadlines, and replay protection prevent old requests from being reused. An execution lock prevents nested Runtime execution.", "1Do does not claim to remove every risk. App code, Registry governance, wallet signing displays, Relayer services, and user confirmation still need audits and clear operating rules."] },
+] as const;
+
+function CopyColumn({ title, paragraphs }: { title: string; paragraphs: readonly string[] }) { return <div><h2 className="text-xl font-semibold tracking-tight">{title}</h2><div className="mt-4 space-y-4 text-[15px] leading-7 text-black/65">{paragraphs.map((p) => <p key={p}>{p}</p>)}</div></div>; }
+
 export default function WhitepaperDraftPage() {
-  return (
-    <main className="min-h-screen bg-[#f7f7f4] text-[#171717]">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6 sm:px-10">
-        <Link href="/" className="font-semibold tracking-tight">1Do</Link>
-        <div className="flex gap-4 text-sm text-black/55">
-          <Link href="/zh/whitepaper" className="hover:text-black">Current whitepaper</Link>
-          <Link href="/agent" className="hover:text-black">Agent MCP</Link>
-        </div>
-      </nav>
-
-      <div className="mx-auto max-w-6xl px-6 pb-24 pt-14 sm:px-10 sm:pt-20">
-        <header className="max-w-4xl border-b border-black/10 pb-12">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-black/40">Draft for review · v0.1</p>
-          <h1 className="mt-5 text-5xl font-semibold leading-[0.98] tracking-[-0.05em] sm:text-7xl">1Do Protocol</h1>
-          <p className="mt-6 max-w-2xl text-xl leading-8 text-black/60">Activate once. Use apps, payments, and agents from the same account boundary.</p>
-          <p className="mt-4 max-w-2xl text-sm leading-6 text-black/45">这是一个独立草案页面。它先用更短、更容易理解的方式解释 1Do，不会替换当前正式白皮书。</p>
-        </header>
-
-        <div className="mt-12 space-y-5">
-          {sections.map((section) => (
-            <section key={section.number} className="grid gap-6 rounded-3xl border border-black/10 bg-white p-6 sm:p-8 md:grid-cols-[5rem_1fr_1fr]">
-              <p className="font-mono text-sm text-black/35">{section.number}</p>
-              <div>
-                <h2 className="text-xl font-semibold tracking-tight">{section.zhTitle}</h2>
-                <p className="mt-3 text-[15px] leading-7 text-black/65">{section.zh}</p>
-              </div>
-              <div className="border-t border-black/10 pt-5 md:border-l md:border-t-0 md:pl-6 md:pt-0">
-                <h2 className="text-xl font-semibold tracking-tight">{section.enTitle}</h2>
-                <p className="mt-3 text-[15px] leading-7 text-black/65">{section.en}</p>
-              </div>
-            </section>
-          ))}
-        </div>
-
-        <section className="mt-12 grid gap-5 md:grid-cols-3">
-          {[
-            ["Ethereum standards", "EIP-712 · ERC-1271 · ERC-165 · EIP-7702 · ERC-7201"],
-            ["1Do Runtime", "executeRuntimeApp · local enablement · global Registry"],
-            ["Wallet-native", "bounded Token / NFT Pull · signed transfer · Relayer"],
-          ].map(([title, body]) => (
-            <article key={title} className="rounded-3xl bg-black p-6 text-white">
-              <p className="text-sm font-medium text-white/55">{title}</p>
-              <p className="mt-4 text-sm leading-6 text-white/80">{body}</p>
-            </article>
-          ))}
-        </section>
-
-        <footer className="mt-14 border-t border-black/10 pt-6 text-sm text-black/45">先看内容，再决定是否替换正式白皮书。<Link href="/" className="ml-2 underline underline-offset-4 hover:text-black">Back to 1Do</Link></footer>
-      </div>
-    </main>
-  );
+  return <main className="min-h-screen bg-[#f7f7f4] text-[#171717]">
+    <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6 sm:px-10"><Link href="/" className="font-semibold tracking-tight">1Do</Link><div className="flex gap-4 text-sm text-black/55"><Link href="/zh/whitepaper" className="hover:text-black">Current whitepaper</Link><Link href="/agent" className="hover:text-black">Agent MCP</Link></div></nav>
+    <div className="mx-auto max-w-6xl px-6 pb-24 pt-14 sm:px-10 sm:pt-20">
+      <header className="max-w-4xl border-b border-black/10 pb-14"><p className="text-xs font-medium uppercase tracking-[0.2em] text-black/40">Draft for review · v0.2</p><h1 className="mt-5 text-5xl font-semibold leading-[0.98] tracking-[-0.05em] sm:text-7xl">1Do Protocol</h1><p className="mt-7 max-w-3xl text-xl leading-8 text-black/60">Activate once. Use apps, payments, and agents from the same account boundary.</p><p className="mt-5 max-w-3xl text-sm leading-7 text-black/48">这是一份独立草案。它不是把内容删短，而是按读者理解顺序重新组织：先解释问题，再解释 1Do，最后解释合约、MCP 和安全边界。正式白皮书不会被替换。</p></header>
+      <section className="mt-12 grid gap-4 md:grid-cols-3">{principles.map(([title, body]) => <article key={title} className="rounded-3xl border border-black/10 bg-white p-6"><h2 className="text-lg font-semibold">{title}</h2><p className="mt-3 text-sm leading-6 text-black/55">{body}</p></article>)}</section>
+      <section className="mt-14 rounded-3xl bg-black p-7 text-white sm:p-10"><p className="text-xs font-medium uppercase tracking-[0.2em] text-white/45">The model in one line</p><div className="mt-6 grid gap-3 text-center text-sm sm:grid-cols-5">{["User intent", "Wallet review", "Signature", "Runtime execution", "Receipt"].map((item, i) => <div key={item} className="rounded-2xl border border-white/15 px-4 py-4"><span className="text-white/40">0{i + 1}</span><p className="mt-2 font-medium">{item}</p></div>)}</div><p className="mt-6 max-w-3xl text-sm leading-7 text-white/60">The key idea is separation: the Agent can prepare an action, the wallet approves it, and the Runtime executes it inside the user&apos;s account boundary.</p></section>
+      <div className="mt-12 space-y-6">{sections.map((s) => <section key={s.number} className="grid gap-7 rounded-3xl border border-black/10 bg-white p-6 sm:p-9 md:grid-cols-[4rem_1fr_1fr]"><p className="font-mono text-sm text-black/30">{s.number}</p><CopyColumn title={s.zhTitle} paragraphs={s.zh} /><div className="border-t border-black/10 pt-7 md:border-l md:border-t-0 md:pl-7 md:pt-0"><CopyColumn title={s.enTitle} paragraphs={s.en} /></div></section>)}</div>
+      <section className="mt-14 grid gap-5 md:grid-cols-2"><article className="rounded-3xl border border-black/10 bg-white p-7"><h2 className="text-xl font-semibold">Key terms</h2><dl className="mt-5 space-y-4 text-sm leading-6"><div><dt className="font-semibold">Wallet Runtime</dt><dd className="text-black/55">运行在钱包地址上的执行环境，负责 App 入口、权限和 wallet-native 能力。</dd></div><div><dt className="font-semibold">Runtime App</dt><dd className="text-black/55">通过 Runtime 执行的业务模块，例如 DEX、NFT Market、Will 和 Session Pay。</dd></div><div><dt className="font-semibold">Transient Pull</dt><dd className="text-black/55">只在当前执行窗口内有效、绑定目标和资产的 Token / NFT 拉取能力。</dd></div><div><dt className="font-semibold">Relayer</dt><dd className="text-black/55">提交已经签名和验证的请求，不替用户创造授权。</dd></div></dl></article><article className="rounded-3xl border border-black/10 bg-white p-7"><h2 className="text-xl font-semibold">Standards in this model</h2><div className="mt-5 space-y-3 text-sm leading-6 text-black/60"><p><strong className="text-black">Ethereum foundations:</strong> EIP-712 · ERC-1271 · ERC-165 · EIP-7702 · ERC-7201 · ERC-20 · ERC-721.</p><p><strong className="text-black">1Do Runtime:</strong> executeRuntimeApp · local enablement · global Logic Registry · execution lock.</p><p><strong className="text-black">Wallet-native:</strong> bounded Token / NFT Pull · ERC-8112 · ERC-8114 · typed signatures · Relayer validation.</p><p className="pt-3 text-black/45">协议草案和实现状态应在正式版中单独标注，不把 1Do 提案写成已经完成的 Ethereum 标准。</p></div></article></section>
+      <footer className="mt-14 border-t border-black/10 pt-6 text-sm text-black/45">先看内容，再决定是否替换正式白皮书。<Link href="/" className="ml-2 underline underline-offset-4 hover:text-black">Back to 1Do</Link></footer>
+    </div>
+  </main>;
 }
