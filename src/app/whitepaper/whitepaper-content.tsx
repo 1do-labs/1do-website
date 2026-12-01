@@ -174,6 +174,19 @@ const paymentGasData = {
 
 const zhSections: WhitepaperSection[] = [
   {
+    id: "agent-mcp",
+    title: "Agent MCP 与可验证执行",
+    blocks: [
+      { type: "paragraph", text: "1Do Runtime MCP 是协议适配层，不是托管钱包。它使用链 RPC 读取状态、准备 typed data、模拟交易并校验签名请求；外部钱包 MCP 负责当前地址、EIP-712 / ERC-7702 签名、确认和广播。MCP 不接收私钥，也不替钱包生成用户签名。" },
+      { type: "paragraph", text: "生产 HTTP 服务部署在 https://mcp.1do.io/，使用 Streamable HTTP；本地开发可以运行 npm run mcp:stdio -w @1doapp/runtime-mcp。云端会话通过已认证的钱包适配器绑定地址和 chain，不能只信任 Agent 请求中的地址或网络参数。" },
+      { type: "code", text: "{\\n  \\\"name\\\": \\\"1do-runtime\\\",\\n  \\\"url\\\": \\\"https://mcp.1do.io/\\\",\\n  \\\"headers\\\": {\\n    \\\"Authorization\\\": \\\"Bearer ${MCP_API_KEY}\\\",\\n    \\\"x-wallet-address\\\": \\\"${WALLET_ADDRESS}\\\",\\n    \\\"x-chain-id\\\": \\\"11155111\\\"\\n  }\\n}" },
+      { type: "subheading", text: "工具分组" },
+      { type: "list", items: ["钱包适配：wallet.get_account、wallet.get_mode、wallet.list_chains、wallet.switch_chain、wallet.get_balance、wallet.get_code、wallet.get_nonce。", "激活与权限：activation.get_status / prepare / request / verify，runtime_app.list，runtime_app.get_access，以及 runtime_app.enable / disable。", "Runtime Apps：runtime_app.dex、nftmarket、sessionpay、will、flashloan 和 runtime_app.simulate_transaction；写操作通过结构化 prepare、verify、submit 进入 executeRuntimeApp。", "Wallet-native：wallet_native.erc8112、erc8114、pay、redpacket、gift；这些流程使用 typed data、ERC-1271 和受限的资产转移，而不是长期 allowance。", "Relayer 与测试网：relayer.submit / get_status，及只允许固定部署、固定额度和当前钱包地址的 testnet.faucet.*。"] },
+      { type: "subheading", text: "Agent 的最小执行循环" },
+      { type: "ordered", items: ["读取钱包地址、chain、余额、ERC-7702 delegation 和 Runtime App access。", "对目标应用调用 prepare，检查目标、资产、金额、nonce、deadline、chain ID 和人类可读摘要。", "将 typed data、authorization 或交易交给钱包 MCP 确认和签名；云端 MCP 返回 approval_required，不会静默签名。", "调用 verify，再直接提交或调用 relayer.submit；Relayer 只接受已签名、结构化、nonce 和 replay 检查通过的 envelope。", "用 receipt 和 relayer.get_status 验证结果后再向用户报告成功。"] },
+      { type: "paragraph", text: "Runtime App 写入必须同时满足 wallet.isAppEnabled(app) && registry.isAppAllowed(app)。MCP 的业务工具不以 executeRuntimeApp(app, arbitrary calldata) 作为最终接口，而是把 Dex、NFT Market、Session Pay、Will 和 Flash Loan 的参数约束在各自的结构化操作中。这样 Agent 可以编排动作，但不能绕过钱包确认、应用启用状态、全局注册表或签名校验。" },
+    ],
+  },  {
     id: "abstract",
     title: "摘要",
     blocks: [
@@ -334,6 +347,17 @@ const zhSections: WhitepaperSection[] = [
 
 const enSections: WhitepaperSection[] = [
   {
+    id: "agent-mcp",
+    title: "Agent MCP and Verifiable Execution",
+    blocks: [
+      { type: "paragraph", text: "1Do Runtime MCP is a protocol adapter, not a custodial wallet. It reads chain state, prepares typed data, simulates transactions, and validates signed requests. An external wallet MCP supplies the current address, EIP-712 / ERC-7702 signing, confirmation, and broadcast. The MCP never receives a private key and never signs for the user." },
+      { type: "paragraph", text: "The production HTTP service is deployed at https://mcp.1do.io/ using Streamable HTTP; local development can run npm run mcp:stdio -w @1doapp/runtime-mcp. A cloud session is bound to an authenticated wallet adapter, address, and chain." },
+      { type: "subheading", text: "Tool groups and write loop" },
+      { type: "list", items: ["Wallet adapter: wallet.get_account, wallet.get_mode, wallet.list_chains, wallet.switch_chain, wallet.get_balance, wallet.get_code, and wallet.get_nonce.", "Activation and access: activation.get_status / prepare / request / verify, runtime_app.list, runtime_app.get_access, and runtime_app.enable / disable.", "Runtime Apps: runtime_app.dex, nftmarket, sessionpay, will, flashloan, and runtime_app.simulate_transaction. Writes use structured prepare, verify, and submit operations that enter through executeRuntimeApp.", "Wallet-native: wallet_native.erc8112, erc8114, pay, redpacket, and gift. These use typed data, ERC-1271, and bounded asset transfers instead of long-lived allowances.", "Relayer and testnet onboarding: relayer.submit / get_status and constrained testnet.faucet.* tools with fixed deployments, amounts, and the connected wallet address."] },
+      { type: "ordered", items: ["Read wallet, chain, balance, ERC-7702 delegation, and Runtime App access.", "Prepare a structured operation and inspect target, asset, amount, nonce, deadline, chain ID, and summary.", "Pass typed data or a transaction to the wallet MCP for confirmation and signing; cloud MCP returns approval_required and does not silently sign.", "Call verify, then submit directly or through relayer.submit. The Relayer accepts only signed envelopes that pass nonce and replay checks.", "Verify the receipt and relayer.get_status before reporting success."] },
+      { type: "paragraph", text: "A Runtime App write requires wallet.isAppEnabled(app) && registry.isAppAllowed(app). The MCP business API does not treat executeRuntimeApp(app, arbitrary calldata) as completion; it constrains app parameters in structured operations. The Agent can orchestrate actions without bypassing wallet confirmation, app enablement, Registry gating, or signature validation." },
+    ],
+  },  {
     id: "abstract",
     title: "Abstract",
     blocks: [

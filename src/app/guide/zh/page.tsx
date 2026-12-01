@@ -12,7 +12,6 @@ const LINKS = {
   faucetUsdtCode: "https://sepolia.etherscan.io/address/0x15F758653dBD7E64e20ad0AddBb4d43d773d369E#code",
   runtimeMcpGuide: "https://github.com/1do-labs/1do-core/blob/main/docs/runtime-mcp-agent-setup.zh.md",
   runtimeMcpConnect: "https://app.1do.io/mcp/connect",
-  runtimeMcpConnect: "https://app.1do.io/mcp/connect",
 };
 
 const STEPS = [

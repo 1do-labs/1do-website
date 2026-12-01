@@ -14,6 +14,7 @@ const LINKS = {
   chineseGuide: "/guide/zh",
   whitepaper: "/zh/whitepaper",
   whitepaperEn: "/en/whitepaper",
+  agentMcp: "/agent",
   docs: "https://docs.1do.io",
   labs: "https://labs.1do.io",
   sdk: "https://www.npmjs.com/package/@1doapp/sdk",
@@ -187,6 +188,13 @@ export default function Home() {
                 <span className="material-symbols-outlined !text-base">article</span>
                 Read Whitepaper
               </a>
+              <a
+                href={LINKS.agentMcp}
+                className="inline-flex items-center gap-2 rounded-full bg-[#1B0D15] px-4 py-2 type-caption font-medium text-white hover:opacity-90 transition-opacity"
+              >
+                <span className="material-symbols-outlined !text-base">smart_toy</span>
+                Agent MCP
+              </a>
             </div>
           </div>
         </section>
@@ -324,6 +332,38 @@ export default function Home() {
                       <h3 className="type-caption font-semibold text-[#1B0D15]">{item.title}</h3>
                       <p className="mt-1 type-caption text-[#1B0D15]/64">{item.desc}</p>
                     </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* AGENT MCP */}
+        <section className="px-4 sm:px-10 mt-8">
+          <div className="frosted-glass rounded-[3rem] p-6 sm:p-10 relative overflow-hidden">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
+              <div>
+                <span className="inline-flex items-center px-3 py-1 rounded-full type-kicker bg-white/60 border border-white/60 text-[#1B0D15]/68">
+                  Agent MCP
+                </span>
+                <h2 className="mt-4 type-section-title text-[#1B0D15]">Let agents prepare. Let wallets approve.</h2>
+                <p className="mt-4 type-body text-[#1B0D15]/68">
+                  Runtime MCP connects an upper-level Agent to 1Do Core without handing over private keys. It reads state, prepares typed requests, simulates, verifies, and relays signed envelopes while a wallet MCP keeps confirmation and broadcast at the user address.
+                </p>
+                <a href={LINKS.agentMcp} className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#1B0D15] px-4 py-2 type-caption font-medium text-white hover:opacity-90 transition-opacity">
+                  Explore Agent MCP <span className="material-symbols-outlined !text-base">arrow_forward</span>
+                </a>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {[
+                  ["Read", "wallet, chain, Runtime and Registry state"],
+                  ["Prepare", "typed data, calldata, simulation and limits"],
+                  ["Approve", "external wallet signing, verification and relay"],
+                ].map(([title, body]) => (
+                  <div key={title} className="rounded-2xl bg-white/60 border border-white/70 p-4">
+                    <p className="type-kicker text-[#1B0D15]/48">{title}</p>
+                    <p className="mt-2 type-caption font-medium text-[#1B0D15]/75">{body}</p>
                   </div>
                 ))}
               </div>
