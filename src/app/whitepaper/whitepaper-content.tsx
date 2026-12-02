@@ -233,15 +233,15 @@ const zhSections: WhitepaperSection[] = [
   },
   {
     id: "agents-mcp",
-    title: "外部 Agent 与 MCP",
+    title: "外部 Agent 与 1Do Runtime MCP",
     blocks: [
       { type: "paragraph", text: "Agent 不是 1Do Runtime App，也不是用户钱包的替代品。它是运行在链下的自动化客户端，可以根据用户的目标读取账户状态、准备应用请求，并在获得钱包批准后提交交易或结算。" },
-      { type: "paragraph", text: "MCP 是 Agent 访问 1Do 钱包和 Runtime 能力的接口。它把 Agent 的自动化流程连接到用户地址，但不会把签名权交给 Agent。" },
+      { type: "paragraph", text: "1Do Runtime MCP 是面向 1Do 账户运行时的 MCP 接口。它连接外部 Agent、用户钱包和 Runtime Apps，让 Agent 访问 1Do 钱包与 Runtime 能力，但不会把签名权交给 Agent。" },
       { type: "ordered", items: ["读取状态：Agent 通过 MCP 查询当前地址、网络、余额、Runtime 激活状态、应用启用状态和 Registry 状态。", "准备请求：Agent 准备交易、EIP-712 签名数据、Runtime App 请求或 Session Pay 结算请求；准备本身不代表用户已经授权。", "验证请求：MCP 检查请求是否绑定到正确的钱包地址、网络、应用、资产、额度、nonce 和有效期；签名转移和支付请求还要检查 ERC-1271 签名及防重放条件。", "钱包批准并提交：用户钱包确认签名或交易后，MCP 或 Relayer 才能提交操作；Runtime 再检查本地 enableApp、Registry allowlist、签名规则和执行锁。"] },
-      { type: "code", text: "Agent：准备请求\nMCP：读取、准备、验证和提交\nWallet：批准签名并保留账户权限\nRuntime：执行已批准的应用逻辑" },
+      { type: "code", text: "Agent：准备请求\n1Do Runtime MCP：读取、准备、验证和提交\nWallet：批准签名并保留账户权限\nRuntime：执行已批准的应用逻辑" },
       { type: "paragraph", text: "Agent 可以调用 DEX、NFT Market、Will、Session Pay 等 Runtime Apps，也可以调用钱包原生的签名转移和支付能力。但 Agent 本身不获得用户所有者权限，不能因为能够触发请求而修改应用启用状态、伪造用户签名或获得未授权的资产访问权。" },
       { type: "paragraph", text: "对于 Session Pay，用户可以先签署一个限定收款方、资产、累计额度和有效期的 SessionGrant。之后，Agent 或 session key 可以在这些限制内生成累计结算请求；钱包 Runtime 验证累计金额、有效期、撤销状态和签名后，才允许结算。" },
-      { type: "paragraph", text: "MCP 可以使用本地签名器，也可以连接外部钱包。在外部钱包模式下，MCP 只持有钱包适配器和待批准请求，不接收用户私钥。云端 MCP 和 Relayer 也不能绕过钱包签名、账户地址校验、nonce 校验或应用权限检查。" },
+      { type: "paragraph", text: "1Do Runtime MCP 可以使用本地签名器，也可以连接外部钱包。在外部钱包模式下，它只持有钱包适配器和待批准请求，不接收用户私钥。云端 Runtime MCP 和 Relayer 也不能绕过钱包签名、账户地址校验、nonce 校验或应用权限检查。" },
     ],
   },
   {
@@ -406,15 +406,15 @@ const enSections: WhitepaperSection[] = [
   },
   {
     id: "agents-mcp",
-    title: "External Agents and MCP",
+    title: "External Agents and 1Do Runtime MCP",
     blocks: [
       { type: "paragraph", text: "An Agent is not a 1Do Runtime App and does not replace the user's wallet. It is an offchain automation client that can read account state, prepare application requests, and submit transactions or settlements after wallet approval." },
-      { type: "paragraph", text: "MCP is the interface through which an Agent accesses 1Do wallet and Runtime capabilities. It connects the Agent's automation flow to the user address without transferring signing authority to the Agent." },
+      { type: "paragraph", text: "1Do Runtime MCP is the MCP interface for the 1Do account runtime. It connects an external Agent, the user's wallet, and Runtime Apps, allowing the Agent to access 1Do wallet and Runtime capabilities without transferring signing authority to the Agent." },
       { type: "ordered", items: ["Read state: the Agent uses MCP to read the address, chain, balances, Runtime activation, app enablement, and Registry status.", "Prepare a request: the Agent prepares a transaction, EIP-712 typed-data request, Runtime App operation, or Session Pay settlement; preparation is not user authorization.", "Verify the request: MCP checks the wallet, chain, app, asset, amount, nonce, and validity period, with ERC-1271 signature and replay checks for signed transfers and payments.", "Wallet approval and submission: after the wallet confirms the signature or transaction, MCP or a Relayer may submit it; the Runtime then checks local enablement, Registry allowlisting, signature rules, and execution locks."] },
-      { type: "code", text: "Agent: prepares the request\nMCP: reads, prepares, verifies, and submits\nWallet: approves signatures and retains account authority\nRuntime: executes the approved application logic" },
+      { type: "code", text: "Agent: prepares the request\n1Do Runtime MCP: reads, prepares, verifies, and submits\nWallet: approves signatures and retains account authority\nRuntime: executes the approved application logic" },
       { type: "paragraph", text: "An Agent can call Runtime Apps such as DEX, NFT Market, Will, and Session Pay, as well as wallet-native signed transfers and payment capabilities. The Agent does not receive wallet-owner authority: triggering a request does not allow it to change app enablement, forge a user signature, or obtain unauthorized asset access." },
       { type: "paragraph", text: "For Session Pay, the user first signs a SessionGrant that fixes the payee, asset, cumulative limit, and expiry. An Agent or session key can then create cumulative settlement requests within those limits; the wallet Runtime checks the cumulative amount, expiry, revocation state, and signature before settlement." },
-      { type: "paragraph", text: "MCP may use a local signer or connect to an external wallet. In external-wallet mode, MCP holds only a wallet adapter and pending approval requests; it does not receive the user's private key. A cloud MCP service or Relayer cannot bypass wallet signatures, account checks, nonce checks, or app permission checks." },
+      { type: "paragraph", text: "1Do Runtime MCP may use a local signer or connect to an external wallet. In external-wallet mode, it holds only a wallet adapter and pending approval requests; it does not receive the user's private key. A cloud Runtime MCP service or Relayer cannot bypass wallet signatures, account checks, nonce checks, or app permission checks." },
     ],
   },
   {
